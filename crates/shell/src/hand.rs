@@ -294,15 +294,14 @@ mod live {
         if std::env::var_os("APOLLINE_NIRI_PLACE").is_none() {
             return;
         }
-        let before = now();
-        let counted = before.workspaces().len();
-        let here = before.focused_workspace().unwrap();
-
+        let here = now().focused_workspace().unwrap();
         let state = press("place-a");
         let a = of(&state, "place-a");
         assert!(a.is_focused && a.is_floating, "{a:#?}");
         assert_eq!(a.workspace_id, Some(here));
 
+        // Counted after it came: the workspace it left, empty now, is gone.
+        let counted = state.workspaces().len();
         let state = press("place-a");
         let pocket = state.pocket().expect("a pocket");
         assert_eq!(of(&state, "place-a").workspace_id, Some(pocket.id));
@@ -316,15 +315,19 @@ mod live {
 
         // A workspace of yours opens after the pocket; the next put-away moves the pocket last.
         let end = state.workspaces().last().unwrap().id;
+        let c = of(&state, "place-c").id;
         ask(Request::MoveWindowToWorkspace {
-            window: of(&state, "place-c").id,
+            window: c,
             workspace: end,
         });
+        ask(Request::FocusWindow(c));
         assert!(now().pocket_moved().is_some());
         let state = press("place-b");
-        assert!(of(&state, "place-b").is_floating);
+        let b = of(&state, "place-b");
+        assert!(b.is_focused && b.is_floating, "{b:#?}");
         let state = press("place-b");
         assert_eq!(state.pocket_moved(), None, "{:#?}", state.pocket());
+        assert_eq!(state.windows_on(state.pocket().unwrap().id).len(), 2);
 
         press("place-a");
         let state = press("place-b");
