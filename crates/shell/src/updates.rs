@@ -162,7 +162,7 @@ fn lines(out: &[u8]) -> usize {
 // window waits so what happened can be read.
 pub fn command(apolline: bool) -> String {
     let update = helper().map_or_else(|| "sudo pacman -Syu".to_owned(), |h| format!("{h} -Syu"));
-    // Apolline isn't in the repositories: it's built again from its own.
+    // From its own repository, pacman above brought Apolline already; built here, it's built again.
     let own = if apolline { "; apolline update" } else { "" };
     format!("{update}{own}; apolline updates; printf '\\n%s' 'Done. Enter closes this.'; read _")
 }

@@ -48,17 +48,18 @@ A whole rice to start from, wallpaper and terminals included, is in [examples/wi
 
 ## Installing
 
-**A fresh Arch**, with your user in sudo. One line builds and sets up the whole desktop: niri, Apolline, its terminal [vif](https://github.com/Pisosenie/vif), live wallpapers, sound, network, Bluetooth, the login screen, a file manager and fonts.
+**A fresh Arch**, with your user in sudo. One line sets up the whole desktop in a few minutes: niri, Apolline, its terminal [vif](https://github.com/Pisosenie/vif), live wallpapers, sound, network, Bluetooth, the login screen, a file manager and fonts.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Pisosenie/apolline/main/install.sh | bash
 ```
 
-Reboot and log in to niri. The script is short and worth a read first: [`install.sh`](install.sh). It takes a few switches:
+Reboot and log in to niri. The script is short and worth a read first: [`install.sh`](install.sh). Apolline, apolline-wall and vif come prebuilt from Apolline's own pacman repository, signed: the script adds the repository and checks its key against the fingerprint written in it. It takes a few switches:
 
 | Variable | Does |
 |---|---|
 | `APOLLINE_FROM=git` | builds the newest commit (`apolline-git`) instead of the latest release |
+| `APOLLINE_BUILD=1` | builds the latest release here instead of taking it from the repository |
 | `APOLLINE_GREETER=keep` | keeps the display manager you have; otherwise greetd shows `apolline greet` |
 | `APOLLINE_LIVE=no` | skips apolline-wall, so no live wallpapers |
 
@@ -66,9 +67,9 @@ Reboot and log in to niri. The script is short and worth a read first: [`install
 curl -fsSL https://raw.githubusercontent.com/Pisosenie/apolline/main/install.sh | APOLLINE_FROM=git bash
 ```
 
-To update, run `apolline update`: it builds Apolline and apolline-wall again from here, whichever you have, and starts the new shell, leaving the rest of the system alone. Apolline looks once a day for a newer release and says so once, with a quiet card and on the bar's updates button; `[general] check_updates = false` stops it. Everything the installer pulls in from the Arch repos is the `apolline-desktop` package in [`packaging/arch`](packaging/arch).
+To update, run `apolline update`, or the bar's updates button. Installed from the repository, that's `pacman -Syu`, the whole system as Arch wants it, since the packages are built against today's libraries. Built here, it builds Apolline and apolline-wall again, whichever you have, and leaves the rest of the system alone. Either way the new shell starts by itself. Apolline looks once a day for a newer release and says so once, with a quiet card and on the bar's updates button; `[general] check_updates = false` stops it. Everything the installer pulls in from the Arch repos is the `apolline-desktop` package in [`packaging/arch`](packaging/arch).
 
-**Prebuilt, from Apolline's own pacman repository**: the shell's latest release, apolline-desktop, apolline-wall and vif, built by CI and signed (x86_64). Trust the key once, add the repository, and pacman installs and updates them like anything else:
+**Prebuilt, by hand, from Apolline's own pacman repository**, which is what the script does: the shell's latest release, apolline-desktop, apolline-wall and vif, built by CI and signed (x86_64). Trust the key once (its fingerprint is `C257B51604A880095AF3626F28C581436C5DA241`), add the repository, and pacman installs and updates them like anything else:
 
 ```sh
 curl -fsSLO https://github.com/Pisosenie/apolline/releases/download/pacman/apolline.gpg
