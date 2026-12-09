@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **At hand**: `apolline hand APP` on a key brings that app's window to where you are, floating in the middle, and the same key puts it away; not running, the app starts and comes. Put-away windows wait on a workspace at the end of the screen that the bar leaves out, so your workspace numbers stay. It works in a mode's own keys too, so notes can be at hand only in Work. Details in [docs/CONFIG.md](docs/CONFIG.md#at-hand).
+- **The installer takes the prebuilt packages** from Apolline's signed repository: a fresh Arch is set up in a few minutes instead of a long Rust build. It checks the key against the fingerprint written in the script. `APOLLINE_BUILD=1` builds the release as before, and `apolline update` on such an install is `pacman -Syu`.
 - **A pacman repository of its own**, signed: the shell's latest release, apolline-desktop, apolline-wall and vif, prebuilt by CI every Monday and on each release, so installing takes seconds instead of a Rust build. How to add it is in the README.
 - Every version has a GitHub release now, with its notes from this file.
 - `apolline update` leaves Apolline or apolline-wall alone when it's already at the newest commit or release, and skips the tests CI already ran, so an update takes about half the time and no update takes seconds.

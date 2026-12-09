@@ -7,6 +7,10 @@ use serde_json::json;
 mod place;
 pub use place::{Spot, place};
 
+// The workspace that holds windows put away with `apolline hand`. It's named only while it holds
+// one, sits last but one on its screen, and is left out of the workspaces the bar counts.
+pub const POCKET: &str = "apolline-hand";
+
 pub fn socket() -> Option<PathBuf> {
     std::env::var_os("NIRI_SOCKET").map(PathBuf::from)
 }
@@ -26,6 +30,15 @@ pub enum Request {
     ConsumeOrExpelWindowLeft(u64),
     // The focused column's width, in percent of the screen.
     SetColumnWidth(u8),
+    MoveWindowToFloating(u64),
+    // A window's width or height, in percent of the screen.
+    SetWindowWidth(u64, u8),
+    SetWindowHeight(u64, u8),
+    CenterWindow(u64),
+    SetWorkspaceName { workspace: u64, name: String },
+    UnsetWorkspaceName(u64),
+    // A workspace to this place on its screen, counted from 1.
+    MoveWorkspaceToIndex { workspace: u64, index: usize },
 }
 
 impl Request {
@@ -52,6 +65,25 @@ impl Request {
             Request::SetColumnWidth(percent) => {
                 json!({ "Action": { "SetColumnWidth": { "change": { "SetProportion": percent } } } })
             }
+            Request::MoveWindowToFloating(id) => {
+                json!({ "Action": { "MoveWindowToFloating": { "id": id } } })
+            }
+            Request::SetWindowWidth(id, percent) => json!({
+                "Action": { "SetWindowWidth": { "id": id, "change": { "SetProportion": percent } } }
+            }),
+            Request::SetWindowHeight(id, percent) => json!({
+                "Action": { "SetWindowHeight": { "id": id, "change": { "SetProportion": percent } } }
+            }),
+            Request::CenterWindow(id) => json!({ "Action": { "CenterWindow": { "id": id } } }),
+            Request::SetWorkspaceName { workspace, name } => json!({
+                "Action": { "SetWorkspaceName": { "name": name, "workspace": { "Id": workspace } } }
+            }),
+            Request::UnsetWorkspaceName(id) => {
+                json!({ "Action": { "UnsetWorkspaceName": { "reference": { "Id": id } } } })
+            }
+            Request::MoveWorkspaceToIndex { workspace, index } => json!({
+                "Action": { "MoveWorkspaceToIndex": { "index": index, "reference": { "Id": workspace } } }
+            }),
         };
         format!("{value}\n")
     }
@@ -366,6 +398,7 @@ impl State {
             .workspaces
             .iter()
             .filter(|w| output.is_none() || w.output.as_deref() == output)
+            .filter(|w| w.name.as_deref() != Some(POCKET))
             .collect();
         list.sort_by_key(|w| w.idx);
         list
@@ -445,6 +478,29 @@ impl State {
             )
         });
         windows
+    }
+
+    pub fn pocket(&self) -> Option<&Workspace> {
+        self.workspaces
+            .iter()
+            .find(|w| w.name.as_deref() == Some(POCKET))
+    }
+
+    // Where the pocket belongs when it isn't there: last but one on its screen, just above the
+    // empty workspace niri keeps at the end.
+    pub fn pocket_moved(&self) -> Option<usize> {
+        let pocket = self.pocket()?;
+        let on_screen = self
+            .workspaces
+            .iter()
+            .filter(|w| w.output == pocket.output)
+            .count();
+        let wanted = on_screen.checked_sub(1).filter(|&i| i > 0)?;
+        (usize::from(pocket.idx) != wanted).then_some(wanted)
+    }
+
+    pub fn focused_workspace(&self) -> Option<u64> {
+        self.workspaces.iter().find(|w| w.is_focused).map(|w| w.id)
     }
 
     pub fn focused_output(&self) -> Option<&str> {

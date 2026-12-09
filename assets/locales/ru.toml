@@ -1023,7 +1023,7 @@
 "Safe mode after crashes" = "Безопасный режим после сбоев"
 "Settings untouched; click to start normally" = "Настройки не тронуты. Нажмите — перезапуск"
 "Your keys, in every mode" = "Ваши клавиши, во всех режимах"
-"A command, or one of niri's actions written as niri: close-window. Yours win over niri's config; Apolline's keys above and a mode's own win over yours." = "Команда или действие niri в виде niri: close-window. Ваши клавиши важнее конфига niri; клавиши Apolline выше и клавиши режима важнее ваших."
+"A command, or one of niri's actions written as niri: close-window. apolline hand and an app's id, like apolline hand org.telegram.desktop, brings that app's window to you and puts it away. Yours win over niri's config; Apolline's keys above and a mode's own win over yours." = "Команда или действие niri в виде niri: close-window. apolline hand и id приложения, например apolline hand org.telegram.desktop, приносит окно этого приложения к вам и убирает его обратно. Ваши клавиши важнее конфига niri; клавиши Apolline выше и клавиши режима важнее ваших."
 "niri: wants one of niri's actions, like close-window" = "После niri: нужно действие niri, например close-window"
 "Bring over your Hyprland setup" = "Перенести настройки из Hyprland"
 "Put it back" = "Вернуть как было"

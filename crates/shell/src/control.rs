@@ -27,6 +27,8 @@ pub enum Command {
     Terminal,
     Machine,
     Updates,
+    // An app's window brought to where you are, or put away when it's already there.
+    Hand(String),
     // Runs [[module]] commands again: the one by that name, or all of them.
     Module(Option<String>),
     Timer(std::time::Duration, Option<String>),
@@ -55,6 +57,10 @@ impl Command {
             ["timer", ..] => crate::timers::parse(line)
                 .map(|(length, label)| Command::Timer(length, label))
                 .ok_or_else(|| "how long? like timer 25m tea, or timer 1h30m".to_owned()),
+            ["hand", app] => Ok(Command::Hand((*app).to_owned())),
+            ["hand", ..] => {
+                Err("which app? give its app id, like hand org.telegram.desktop".into())
+            }
             ["module"] => Ok(Command::Module(None)),
             ["module", name @ ..] => Ok(Command::Module(Some(name.join(" ")))),
             words @ ["volume" | "mic" | "brightness", _] => Nudge::parse(words)
@@ -339,6 +345,11 @@ mod tests {
             ))
         );
         assert!(Command::parse("timer soon").is_err());
+        assert_eq!(
+            Command::parse("hand org.telegram.desktop"),
+            Ok(Command::Hand("org.telegram.desktop".into()))
+        );
+        assert!(Command::parse("hand").is_err());
         assert_eq!(
             Command::parse("module weather"),
             Ok(Command::Module(Some("weather".into())))

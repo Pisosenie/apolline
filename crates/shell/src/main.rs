@@ -35,6 +35,7 @@ mod greet_look;
 mod greetd;
 mod gsettings;
 mod guard;
+mod hand;
 mod hypr;
 mod i18n;
 mod icon;
@@ -123,6 +124,7 @@ const USAGE: &str = "usage: apolline [--mode NAME]
        apolline import hyprland [--dry-run | --undo]
        apolline switch | launcher | panel | clipboard | keys | replay | stay | terminal | machine | updates
        apolline module [NAME]
+       apolline hand APP
        apolline timer LENGTH [LABEL] | timer stop
        apolline volume up|down|mute | mic mute | brightness up|down
        apolline plugin list | install PATH|LINK | remove NAME | enable NAME | disable NAME
@@ -192,7 +194,7 @@ fn main() -> ExitCode {
         }
         Some(
             "mode" | "switch" | "launcher" | "panel" | "clipboard" | "keys" | "replay" | "terminal"
-            | "machine" | "updates" | "module" | "timer" | "stay",
+            | "machine" | "updates" | "module" | "timer" | "stay" | "hand",
         ) => {
             return command(&args.join(" "));
         }

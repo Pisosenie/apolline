@@ -33,6 +33,8 @@ impl Shell {
                     apolline_niri::Event::WindowOpenedOrChanged { window } => Some(window.id),
                     _ => None,
                 };
+                let new =
+                    opened.filter(|&id| self.niri.as_ref().is_none_or(|s| s.window(id).is_none()));
                 let overview = matches!(event, apolline_niri::Event::OverviewOpenedOrClosed { .. });
                 let state = self.niri.get_or_insert_default();
                 state.apply(event);
@@ -45,6 +47,9 @@ impl Shell {
                 }
                 if let Some(window) = opened {
                     tasks.push(self.arrange_opened(window));
+                }
+                if let Some(window) = new {
+                    tasks.push(self.hand_opened(window));
                 }
                 if self.arrange_later && self.niri.as_ref().is_some_and(|s| s.windows_known()) {
                     tasks.push(self.arrange());

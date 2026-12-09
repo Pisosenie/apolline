@@ -287,7 +287,7 @@ impl Settings {
             palette,
         );
         yours.push(note(
-            "A command, or one of niri's actions written as niri: close-window. Yours win over niri's config; Apolline's keys above and a mode's own win over yours.",
+            "A command, or one of niri's actions written as niri: close-window. apolline hand and an app's id, like apolline hand org.telegram.desktop, brings that app's window to you and puts it away. Yours win over niri's config; Apolline's keys above and a mode's own win over yours.",
         ));
         let mut form = column![
             group("Apolline", rows),

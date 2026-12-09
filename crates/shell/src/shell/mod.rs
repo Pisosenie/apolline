@@ -5,6 +5,7 @@ mod cards;
 mod config_watch;
 mod desk;
 mod dock;
+mod hand;
 mod handle;
 mod handle_more;
 mod input;
@@ -390,6 +391,8 @@ pub struct Shell {
     arranging: Option<crate::places::Arranging>,
     // A mode came on before niri said which windows are open.
     arrange_later: bool,
+    // The app `apolline hand` started, until its window opens.
+    hand_waiting: Option<(String, std::time::Instant)>,
     marks: Option<crate::marks::Marks>,
     shot: Option<String>,
     ticks: u64,
@@ -557,6 +560,7 @@ impl Shell {
             staying: None,
             arranging: None,
             arrange_later: false,
+            hand_waiting: None,
             marks: None,
             shot: None,
             ticks: 0,

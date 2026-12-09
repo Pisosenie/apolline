@@ -47,6 +47,23 @@ opacity = 0.95
 
 Nothing in `[windows]` is written to niri until you set it, so your niri config keeps deciding the rest.
 
+### At hand
+
+One key brings an app's window to where you are, and the same key puts it away: the messenger, notes, the music. Give the key the command `apolline hand` with the app's id, as `niri msg windows` shows it, in `[keys]`, in Settings → Input, or in a mode's own keys, so it's at hand only there:
+
+```toml
+[keys]
+"Mod+grave" = "apolline hand org.telegram.desktop"
+
+[[mode]]
+name = "Work"
+keys = { "Mod+N" = "apolline hand obsidian" }
+```
+
+Pressed while the app isn't running, it starts the app and brings its window when niri opens it. A window somewhere else comes to your workspace and screen, floating in the middle at 60% by 70% of the screen the first time and at the size you gave it after that, and takes the focus. Pressed while that window is in front, it puts it away. Of several windows of the app, the one you used last comes.
+
+Windows put away wait on a workspace of their own, `apolline-hand`, at the end of the screen they were put away on, just above niri's empty one, so `Mod+1` to `Mod+9` still count your workspaces. The bar leaves it out; niri's overview shows it. It's named only while it holds a window: with the last one brought back, niri takes it away.
+
 ## Surfaces your way
 
 Themes carry these, and the file takes them by hand. `[style.bar]` sets the bar's `size`, its height with the text and icons in it, and the `radius` of its island. `[style.launcher]`, `[style.panel]`, `[style.notifications]` and `[style.osd]` set `radius`, `opacity` and `size` (0.8 to 1.5, text and spacing together) for the launcher, quick settings, notification cards and the volume and brightness popup; `[notifications] position` puts the cards in any corner or the middle of the top or bottom edge (`top-left`, `top`, `top-right`, `bottom-left`, `bottom`, `bottom-right`), the newest nearest the edge; `grid = true` in `[style.launcher]` (Settings → Bar and dock → The launcher) shows apps as a grid of big icons, moved through with all four arrows. Each of these takes a `font` too, the family name as `fc-list` gives it, so the bar can be monospace and quick settings serif while the rest keeps `[desktop] font`; unlike that one, it changes at once. `[launcher] finds` lists where the launcher looks: `apps`, `windows`, `modes`, `actions`, `calculator`, `files`, `emoji`, `run` and `web`, all of them as it comes; `web = "https://www.startpage.com/do/search?q={query}"` sends web searches somewhere other than DuckDuckGo (Settings → Bar and dock → The launcher).
