@@ -333,6 +333,7 @@ enum Message {
     DisplayScale(String, u16),
     DisplayTurn(String, &'static str),
     DisplayVrr(String, bool),
+    DisplayMain(String, bool),
     DisplayBar(String, bool),
     DisplayX(String, String),
     DisplayY(String, String),

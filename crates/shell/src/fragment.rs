@@ -8,14 +8,12 @@ use apolline_config::{
 };
 
 const TEMPLATE: &str = include_str!("../../../assets/niri.kdl");
-const PLAY: &str = r##"
-window-rule {
-    match app-id=r#"^steam_app_"#
-    match app-id=r#"^gamescope$"#
-    match app-id=r#"\.exe$"#
-    variable-refresh-rate true
-}
-"##;
+// Games: Steam's, gamescope and Wine's.
+const GAMES: [&str; 3] = [
+    r##"match app-id=r#"^steam_app_"#"##,
+    r##"match app-id=r#"^gamescope$"#"##,
+    r##"match app-id=r#"\.exe$"#"##,
+];
 
 const MEDIA_KEYS: [(&str, &str); 6] = [
     ("XF86AudioRaiseVolume", "volume up"),
@@ -566,8 +564,15 @@ window-rule {{
     for rule in &config.rules {
         text.push_str(&format!("\n{}", app_rule(rule)));
     }
+    if let Some(main) = config.displays.iter().find(|d| d.main) {
+        let mut lines = GAMES.map(str::to_owned).to_vec();
+        lines.push(format!("open-on-output \"{}\"", quote(&main.name)));
+        text.push_str(&format!("\n{}", block("window-rule", &lines)));
+    }
     if play {
-        text.push_str(PLAY);
+        let mut lines = GAMES.map(str::to_owned).to_vec();
+        lines.push("variable-refresh-rate true".to_owned());
+        text.push_str(&format!("\n{}", block("window-rule", &lines)));
     }
     text
 }
@@ -709,6 +714,9 @@ fn output_lines(display: Option<&apolline_config::Display>) -> Vec<String> {
         }
         if let Some((x, y)) = display.position {
             lines.push(format!("position x={x} y={y}"));
+        }
+        if display.main {
+            lines.push("focus-at-startup".to_owned());
         }
     }
     match display.and_then(|d| d.vrr) {
@@ -1044,6 +1052,24 @@ mod tests {
     }
 
     #[test]
+    fn games_open_on_the_main_screen_and_niri_starts_there() {
+        let (config, problems) = Config::parse(
+            "[[display]]\nname = \"DP-2\"\nmain = true\n[[display]]\nname = \"eDP-1\"\n",
+        );
+        assert_eq!(problems, vec![]);
+        let text = render(&look(&config, None));
+        assert!(
+            text.contains("output \"DP-2\" {\n    focus-at-startup"),
+            "{text}"
+        );
+        assert_eq!(text.matches("focus-at-startup").count(), 1);
+        assert!(text.contains("match app-id=r#\"^steam_app_\"#"));
+        assert!(text.contains("open-on-output \"DP-2\""), "{text}");
+        let (plain, _) = Config::parse("[[display]]\nname = \"DP-2\"\nvrr = true\n");
+        assert!(!render(&look(&plain, None)).contains("open-on-output"));
+    }
+
+    #[test]
     fn every_string_value_is_quoted() {
         let display = apolline_config::Display {
             name: "DP-1".into(),
@@ -1052,6 +1078,7 @@ mod tests {
             transform: Some("90\\".into()),
             position: None,
             vrr: Some(false),
+            main: false,
         };
         assert_eq!(
             output_lines(Some(&display)),

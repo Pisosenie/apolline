@@ -280,6 +280,20 @@ impl Settings {
                     .align_y(Alignment::Center),
                 ),
             ];
+            if self.outputs.len() > 1 {
+                rows.push(setting(
+                    "Main screen",
+                    "Focused when you log in, and games open on it",
+                    switch(
+                        mine.is_some_and(|d| d.main),
+                        {
+                            let name = name.clone();
+                            move |on| Message::DisplayMain(name.clone(), on)
+                        },
+                        palette,
+                    ),
+                ));
+            }
             rows.push(setting(
                 "The bar",
                 "Off leaves this screen to its windows and wallpaper",

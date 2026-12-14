@@ -234,6 +234,22 @@ impl Editor {
         }
     }
 
+    // One main screen at a time; none leaves niri to pick.
+    pub fn set_main_display(&mut self, name: Option<&str>) {
+        let others: Vec<String> = list(self.doc.as_table_mut(), "display")
+            .iter()
+            .filter_map(|t| t.get("name").and_then(Item::as_str))
+            .filter(|other| Some(*other) != name)
+            .map(str::to_owned)
+            .collect();
+        for other in others {
+            self.unset_display(&other, "main");
+        }
+        if let Some(name) = name {
+            self.set_display(name, "main", true);
+        }
+    }
+
     pub fn set_display_position(&mut self, name: &str, x: i64, y: i64) {
         let xy: Array = [x, y].into_iter().collect();
         self.set_display(name, "position", xy);

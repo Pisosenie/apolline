@@ -305,6 +305,17 @@ When another program draws the wallpaper, such as swww or hyprpaper, `[desktop] 
 
 The shell also locks on `loginctl lock-session`, right before the laptop sleeps, and after five idle minutes; the screen goes off at ten, and 30 seconds after locking. Video players that keep the screen awake are respected, modes with *keep the screen awake* (Play has it, since a gamepad doesn't count as input) skip it, and *keep awake* in quick settings holds everything off. All of it lives in `[lock]` and `[idle]`; `[idle.battery]` takes the same `lock_after`, `screen_off_after` and `suspend_after` for while the laptop is off the charger (say, the screen off at three and sleep at fifteen), and whatever it leaves out stays as plugged in. Settings → Lock and sleep → On battery sets them. Passwords go through PAM: install [`assets/pam/apolline`](../assets/pam/apolline) as `/etc/pam.d/apolline`, or the `login` service is used.
 
+## Screens
+
+Settings → Displays sets each screen's resolution, refresh rate, scale, turn, place and variable refresh rate, as `[[display]]` sections named the way `niri msg outputs` names the screens. With more than one, one can be the main screen: niri focuses it when you log in, and games (Steam's, gamescope and Wine's) open on it, wherever the focus was.
+
+```toml
+[[display]]
+name = "DP-1"
+mode = "2560x1440@143.912"
+main = true
+```
+
 ## Night light
 
 `[night] hours = "21:00-07:00"` warms the screens to `temperature = 4000` kelvin for those hours through wlr-gamma-control, and the Night light tile in quick settings turns it on or off until the next change of schedule. Settings → Displays sets the hours and the warmth.

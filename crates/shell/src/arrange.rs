@@ -454,6 +454,7 @@ mod fastest {
             transform: None,
             position: None,
             vrr: None,
+            main: false,
         };
         assert_eq!(
             fastest_modes(&outputs, &[set]),

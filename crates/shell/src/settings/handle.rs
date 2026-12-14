@@ -153,6 +153,9 @@ impl Settings {
                     e.unset_display(&name, "vrr");
                 }
             }),
+            Message::DisplayMain(name, on) => {
+                self.edit(|e| e.set_main_display(on.then_some(name.as_str())))
+            }
             Message::DisplayBar(name, on) => self.display_bar(&name, on),
             Message::DisplayX(name, x) => {
                 if self.place.0 != name {

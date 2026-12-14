@@ -352,6 +352,8 @@ pub struct Display {
     pub transform: Option<String>,
     pub position: Option<(i32, i32)>,
     pub vrr: Option<bool>,
+    // The main screen: niri focuses it at login and games open on it.
+    pub main: bool,
 }
 
 pub const TRANSFORMS: [&str; 8] = [

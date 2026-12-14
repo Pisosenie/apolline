@@ -248,6 +248,7 @@ impl Plan {
             transform,
             position,
             vrr,
+            main: false,
         };
         let said = format!(
             "{name}{}{}{}",

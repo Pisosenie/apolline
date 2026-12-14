@@ -1210,6 +1210,7 @@ impl Reader<'_> {
                 transform: None,
                 position: None,
                 vrr: None,
+                main: false,
             };
             for (key, value) in table.iter() {
                 match key.get_ref().as_ref() {
@@ -1256,10 +1257,19 @@ impl Reader<'_> {
                         }
                     },
                     "vrr" => display.vrr = self.boolean(key, value),
+                    "main" => display.main = self.boolean(key, value).unwrap_or(false),
                     _ => self.unknown(
                         key,
                         "option",
-                        &["name", "mode", "scale", "transform", "position", "vrr"],
+                        &[
+                            "name",
+                            "mode",
+                            "scale",
+                            "transform",
+                            "position",
+                            "vrr",
+                            "main",
+                        ],
                     ),
                 }
             }

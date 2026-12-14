@@ -50,6 +50,7 @@ scale = 1.25
 transform = "90"
 position = [1920, 0]
 vrr = true
+main = true
 
 [[mode]]
 name = "Play"

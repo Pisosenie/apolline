@@ -97,6 +97,23 @@ fn going_back_on_a_display_change_leaves_other_changes_alone() {
     assert!(!settings.config.layout.shadows, "the other change stays");
     assert!(settings.revert.is_none());
 
+    let _ = settings.update(Message::DisplayMain("eDP-1".into(), true));
+    let _ = settings.update(Message::DisplayMain("HDMI-A-1".into(), true));
+    let main: Vec<&str> = settings
+        .config
+        .displays
+        .iter()
+        .filter(|d| d.main)
+        .map(|d| d.name.as_str())
+        .collect();
+    assert_eq!(main, ["HDMI-A-1"], "one main screen at a time");
+    let _ = settings.update(Message::DisplayMain("HDMI-A-1".into(), false));
+    assert!(
+        settings.config.displays.is_empty(),
+        "{:?}",
+        settings.config.displays
+    );
+
     let _ = settings.update(Message::DisplayVrr("eDP-1".into(), true));
     let _ = settings.update(Message::DisplayVrr("eDP-1".into(), false));
     assert!(
